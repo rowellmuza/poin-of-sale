@@ -1,0 +1,223 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+  <meta charset="UTF-8" /> 
+  <title>POS System</title> 
+  <meta name="viewport" content="width=device-width, initial-scale=1" /> 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="body.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script defer src="script.js"></script> 
+</head> 
+<body> 
+  <!--Log-in --> 
+  <div id="loginView" class="screen center"> 
+    <div class="login-grid"> 
+      <div class="card" style="display:grid;gap:16px;"> 
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div>
+            <h1 class="title" style="margin:0;">POS System</h1>
+            <p class="muted tiny" id="loginDateTime" style="margin:0;"></p>
+          </div>
+        </div>
+        <div class="form"> 
+          <input id="username" class="input" type="text" placeholder="Username" autocomplete="username" autofocus /> 
+          <div>
+            <input id="password" class="input" type="password" placeholder="Password" autocomplete="current-password" /> 
+            <div class="row" style="justify-content:space-between; margin-top:6px;">
+              <label class="muted tiny"><input id="showPwd" type="checkbox" /> Show password</label>
+              <span id="capsWarn" class="muted tiny hidden">Caps Lock is on</span>
+            </div>
+          </div>
+          <div id="loginError" class="muted tiny" role="alert"></div>
+          <div id="attemptInfo" class="muted tiny"></div>
+          <button id="loginBtn" class="btn primary" aria-busy="false">Login</button> 
+          <div class="row" style="justify-content:space-between; margin-top:10px;">
+            <span class="muted tiny">Email: alvacora13@gmail.com</span>
+            <span class="muted tiny" title="Need help with login?">Need help?</span>
+          </div>
+          <div class="muted tiny">Contact: +63 9109346322</div>
+        </div> 
+      </div> 
+      <div class="card" style="display:grid;gap:16px;">
+        <div class="card-header" style="align-items:flex-start;">
+          <h1 class="title" style="margin:0;">Overview</h1>
+        </div>
+        <div class="grid rep-grid" style="margin:0;grid-template-columns:repeat(3,1fr);">
+          <div class="stat"><div class="stat-label">Today’s Sales</div><div id="previewToday" class="stat-value">₱0.00</div></div>
+          <div class="stat"><div class="stat-label">This Month</div><div id="previewMonth" class="stat-value">₱0.00</div></div>
+          <div class="stat"><div class="stat-label">Transactions</div><div id="previewTx" class="stat-value">0</div></div>
+        </div>
+        <div class="muted tiny">Login to view live analytics and manage inventory.</div>
+      </div>
+    </div> 
+  </div> 
+
+  <!-- App --> 
+  <div id="appView" class="screen hidden"> 
+    <aside class="sidebar"> 
+      <div class="brand">POS</div> 
+      <div class="user-display"></div>
+      <nav> 
+        <button data-nav="pos" class="nav-btn active">Point of Sale</button> 
+        <button data-nav="inventory" class="nav-btn">Inventory</button> 
+        <button data-nav="reports" class="nav-btn">Reports</button> 
+      </nav> 
+      <div class="spacer"></div> 
+      <button id="logoutBtn" class="btn ghost">Logout</button> 
+    </aside> 
+    <main class="main"> 
+
+      <header class="topbar">
+  <h2 id="sectionTitle">Point of Sale</h2>
+  <div class="right">
+    <div id="posFilter">
+      <select id="categoryFilter" class="select"></select>
+    </div>
+    <span class="muted" id="nowDateTime"></span>
+  </div>
+</header>
+
+
+      <!-- POS --> 
+      <section id="posSection" class="section"> 
+        <div class="grid"> 
+          <div class="col"> 
+            <div class="card"> 
+              <div class="card-header"> 
+                <h3>Products</h3> 
+                <input id="productSearch" class="input" placeholder="Search products…" /> 
+              </div> 
+              <div id="productGrid" class="product-grid"></div> 
+            </div> 
+          </div> 
+          <div class="col cart-col"> 
+            <div class="card sticky"> 
+              <div class="card-header"> 
+                <h3>Cart</h3> 
+                <button id="clearCartBtn" class="btn ghost tiny">Clear</button> 
+              </div> 
+              <div id="cartList" class="cart-list"></div> 
+              <div class="cart-total"> 
+                <div>Items: <span id="cartItemsCount">0</span></div> 
+                <div>Total: <b id="cartTotal">₱0.00</b></div> 
+              </div> 
+              <button id="checkoutBtn" class="btn success">Checkout</button> 
+            </div> 
+          </div> 
+        </div> 
+      </section> 
+
+      <!-- Inventory --> 
+      <section id="inventorySection" class="section hidden"> 
+        <div class="grid inv-grid"> 
+          <div class="col"> 
+            <div class="card"> 
+              <h3>Add / Update Product</h3> 
+              <div class="form two"> 
+                <input id="invName" class="input" placeholder="Product name" /> 
+                <input id="invPrice" class="input" type="number" min="0" step="0.01" placeholder="Price" /> 
+                <input id="invStock" class="input" type="number" min="0" step="1" placeholder="Stock" /> 
+                <input id="invCategory" class="input" placeholder="Category (e.g., drinks)" /> 
+              </div> 
+              <div class="form-buttons"> 
+                <button id="addProductBtn" class="btn primary">Save Product</button> 
+                <button id="resetFormBtn" class="btn ghost">Reset</button> 
+              </div> 
+              <p class="muted tiny" style="margin-top:16px;">Tip: Saving a product with the same name updates its price/stock/category.</p> 
+            </div> 
+          </div> 
+          <div class="col"> 
+            <div class="card"> 
+              <div class="card-header"> 
+                <h3>Inventory</h3> 
+                <div class="row gap"> 
+                  <input id="invSearch" class="input" placeholder="Search inventory…" /> 
+                  <button id="exportInvBtn" class="btn ghost tiny">Export CSV</button> 
+                </div> 
+              </div> 
+              <div class="table-wrap"> 
+                <table class="table"> 
+                  <thead> 
+                    <tr> 
+                      <th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th></th> 
+                    </tr> 
+                  </thead> 
+                  <tbody id="inventoryTable"></tbody> 
+                </table> 
+              </div> 
+            </div> 
+          </div> 
+        </div> 
+      </section> 
+
+      <!-- Reports --> 
+      <section id="reportsSection" class="section hidden"> 
+        <div class="grid rep-grid"> 
+          <div class="col"> 
+            <div class="card stat"> 
+              <div class="stat-label">Today’s Sales</div> 
+              <div id="todayTotal" class="stat-value">₱0.00</div> 
+            </div> 
+          </div> 
+          <div class="col"> 
+            <div class="card stat"> 
+              <div class="stat-label">This Month</div> 
+              <div id="monthTotal" class="stat-value">₱0.00</div> 
+            </div> 
+          </div> 
+          <div class="col"> 
+            <div class="card stat"> 
+              <div class="stat-label">Transactions</div> 
+              <div id="txCount" class="stat-value">0</div> 
+            </div> 
+          </div> 
+        </div> 
+        <div class="card"> 
+          <div class="card-header"> 
+            <h3>Sales Analytics</h3> 
+            <div class="row gap"> 
+              <input id="reportSearch" class="input" placeholder="Search by product or date…" /> 
+              <button id="exportSalesBtn" class="btn ghost tiny equal">Export CSV</button> 
+              <button id="backupBtn" class="btn ghost tiny equal">Backup Data</button>
+              <label for="restoreFile" class="btn tiny ghost equal">Restore Data</label>
+              <button id="clearDataBtn" class="btn danger tiny equal">Clear All Data</button> 
+              <input id="restoreFile" type="file" accept="application/json" style="display:none; visibility:hidden; width:0; height:0;" />
+            </div> 
+          </div>
+          <div class="charts-container">
+            <div class="chart-card">
+              <h4>Daily Sales Trend</h4>
+              <canvas id="dailySalesChart"></canvas>
+            </div>
+            <div class="chart-card">
+              <h4>Top Selling Products</h4>
+              <canvas id="topProductsChart"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:20px;"> 
+          <div class="card-header"> 
+            <h3>Sales Transactions</h3>
+            <div></div>
+          </div> 
+          <div class="table-wrap"> 
+            <table class="table"> 
+              <thead> 
+                <tr> 
+                  <th>Date & Time</th> 
+                  <th>Items</th> 
+                  <th>Total</th> 
+                </tr> 
+              </thead> 
+              <tbody id="salesTable"></tbody> 
+            </table> 
+          </div> 
+        </div> 
+      </section> 
+    </main> 
+  </div> 
+</body> 
+</html>
